@@ -6,7 +6,7 @@ subprojects {
     apply(plugin = "org.openjfx.javafxplugin")
 
     javafx {
-        version = "25.0.2"
+        version = "27.0.1.1"
         modules = listOf("javafx.controls", "javafx.graphics")
     }
 

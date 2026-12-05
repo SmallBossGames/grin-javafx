@@ -6,7 +6,7 @@ plugins {
 }
 
 javafx {
-    version = "25.0.2"
+    version = libs.versions.javafx.libs.get()
     modules = listOf("javafx.controls")
 }
 
