@@ -60,15 +60,5 @@ class ModesToolBar(
         setOnAction {
             model.currentEditMode = EditMode.EDIT
         }
-    },
-    Button(null, ImageView(Image("window-tool.png")).apply {
-        fitWidth = 20.0
-        fitHeight = 20.0
-    }).apply {
-        tooltip = Tooltip("Open new windows")
-
-        setOnAction {
-            model.currentEditMode = EditMode.WINDOWED
-        }
-    },
+    }
 )

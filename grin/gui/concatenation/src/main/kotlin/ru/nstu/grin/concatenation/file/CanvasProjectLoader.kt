@@ -11,7 +11,6 @@ import ru.nstu.grin.concatenation.canvas.model.project.ProjectSnapshot
 import ru.nstu.grin.concatenation.canvas.model.project.toModel
 import ru.nstu.grin.concatenation.canvas.model.project.toSnapshot
 
-//TODO: implement arrows saving
 class CanvasProjectLoader(
     private val model: ConcatenationCanvasModel,
     private val concatenationCanvasController: ConcatenationCanvasController,

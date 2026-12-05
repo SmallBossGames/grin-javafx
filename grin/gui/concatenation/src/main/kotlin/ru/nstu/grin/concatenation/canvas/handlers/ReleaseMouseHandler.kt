@@ -20,7 +20,6 @@ class ReleaseMouseHandler(
         val editMode = editModeViewModel.currentEditMode
 
         if (editMode == EditMode.EDIT && event.button == MouseButton.PRIMARY) {
-            println("Release primary button")
             editModeViewModel.traceSettings = null
         }
 
@@ -77,17 +76,6 @@ class ReleaseMouseHandler(
                     maxValue = maxY,
                 )
             }
-            //TODO: Disabled until migration to Koin
-           /* if (editMode == EditMode.WINDOWED) {
-                val initData = InitCanvasData(
-                    cartesianSpaces = cartesianSpaces,
-                    arrows = model.arrows.toList(),
-                    descriptions = model.descriptions.toList()
-                )
-                val scope = Scope()
-
-                //ConcatenationView(scope, CanvasProjectLoader(scope), initData).openWindow()
-            }*/
 
             selectionSettings.reset()
         }

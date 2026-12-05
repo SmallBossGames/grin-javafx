@@ -12,6 +12,7 @@ import ru.nstu.grin.concatenation.canvas.model.*
 import ru.nstu.grin.concatenation.canvas.view.ConcatenationChainDrawer
 import ru.nstu.grin.concatenation.function.service.FunctionCanvasService
 import ru.nstu.grin.concatenation.function.transform.TranslateTransformer
+import kotlin.math.abs
 
 class DraggedHandler(
     private val model: ConcatenationCanvasModel,
@@ -55,9 +56,9 @@ class DraggedHandler(
         }
 
         if (editMode == EditMode.VIEW && event.button == MouseButton.PRIMARY) {
-            handleDragged(event)
-
-            uiLayerDirty = true
+            if (handleDragged(event)) {
+                chainDrawer.draw()
+            }
         }
 
         if (editMode == EditMode.MOVE && event.button == MouseButton.PRIMARY) {
@@ -77,60 +78,47 @@ class DraggedHandler(
         return model.cartesianSpaces.findLocatedAxisOrNull(event.x, event.y, canvasViewModel) != null
     }
 
-    private fun handleDragged(event: MouseEvent) {
-        if(isOnAxis(event)){
-            return
-        }
+    private fun handleDragged(event: MouseEvent): Boolean {
+        val axis = model.cartesianSpaces.findLocatedAxisOrNull(event.x, event.y, canvasViewModel) ?: return false
 
-        val axis = model.cartesianSpaces.findLocatedAxisOrNull(event.x, event.y, canvasViewModel) ?: return
+        editModeViewModel.traceSettings = null
 
         val draggedSettings = getDraggedSettings(axis)
 
-        if (draggedSettings.lastX == -1.0) draggedSettings.lastX = event.x
-        if (draggedSettings.lastY == -1.0) draggedSettings.lastY = event.y
-
-        val scaleProperties = axis.scaleProperties
-
-        when(axis.direction) {
-            Direction.LEFT, Direction.RIGHT -> {
-                when {
-                    event.y < draggedSettings.lastY -> {
-                        axis.scaleProperties = axis.scaleProperties.copy(
-                            minValue = scaleProperties.minValue - DELTA,
-                            maxValue = scaleProperties.maxValue - DELTA,
-                        )
-                    }
-                    event.y > draggedSettings.lastY -> {
-                        axis.scaleProperties = axis.scaleProperties.copy(
-                            minValue = scaleProperties.minValue + DELTA,
-                            maxValue = scaleProperties.maxValue + DELTA,
-                        )
-                    }
-                    else -> throw IllegalStateException()
-                }
-            }
-            Direction.TOP, Direction.BOTTOM -> {
-                when {
-                    event.x < draggedSettings.lastX -> {
-                        axis.scaleProperties = axis.scaleProperties.copy(
-                            minValue = scaleProperties.minValue - DELTA,
-                            maxValue = scaleProperties.maxValue - DELTA,
-                        )
-                    }
-                    event.x > draggedSettings.lastX -> {
-                        axis.scaleProperties = axis.scaleProperties.copy(
-                            minValue = scaleProperties.minValue + DELTA,
-                            maxValue = scaleProperties.maxValue + DELTA,
-                        )
-                    }
-                    else -> throw IllegalStateException()
-                }
-            }
+        if (event.isStillSincePress) {
+            draggedSettings.lastX = event.x
+            draggedSettings.lastY = event.y
         }
+
+        panAxis(axis, event.x - draggedSettings.lastX, event.y - draggedSettings.lastY)
 
         draggedSettings.lastX = event.x
         draggedSettings.lastY = event.y
         currentCanvasSettings[axis] = draggedSettings
+        return true
+    }
+
+    private fun panAxis(axis: ConcatenationAxis, deltaX: Double, deltaY: Double) {
+        val scaleProperties = axis.scaleProperties
+        val (minPixel, maxPixel) = matrixTransformer.getMinMaxPixel(axis.direction)
+        val pixelSpan = maxPixel - minPixel
+        val unitSpan = abs(scaleProperties.maxValue - scaleProperties.minValue)
+
+        if (pixelSpan <= 0.0 || unitSpan <= 0.0) {
+            return
+        }
+
+        val (pixelDelta, sign) = when (axis.direction) {
+            Direction.LEFT, Direction.RIGHT -> deltaY to 1.0
+            Direction.TOP, Direction.BOTTOM -> deltaX to -1.0
+        }
+
+        val deltaUnits = pixelDelta * sign * unitSpan / pixelSpan
+
+        axis.scaleProperties = scaleProperties.copy(
+            minValue = scaleProperties.minValue + deltaUnits,
+            maxValue = scaleProperties.maxValue + deltaUnits,
+        )
     }
 
     private fun handleEditMode(event: MouseEvent) {
@@ -203,9 +191,5 @@ class DraggedHandler(
 
     private fun getDraggedSettings(axis: ConcatenationAxis): DraggedSettings {
         return currentCanvasSettings[axis] ?: DraggedSettings()
-    }
-
-    private companion object {
-        const val DELTA = 0.5
     }
 }

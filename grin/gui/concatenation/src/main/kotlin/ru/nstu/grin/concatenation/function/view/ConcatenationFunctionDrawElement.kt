@@ -27,13 +27,6 @@ class ConcatenationFunctionDrawElement(
 
                 val n = xPoints.size
 
-                //TODO: disabled until migration to Async Transformers
-               /* val n = if (function.derivativeDetails != null) {
-                    xPoints.size - 2
-                } else {
-                    xPoints.size
-                }*/
-
                 if (canvasViewModel.selectedFunctions.contains(function)) {
                     context.fill = Color.RED
                     context.stroke = Color.RED

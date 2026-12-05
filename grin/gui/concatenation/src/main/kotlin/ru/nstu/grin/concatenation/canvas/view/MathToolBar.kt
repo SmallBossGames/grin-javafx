@@ -72,24 +72,6 @@ class MathToolBar(
             openModal(view, window, functionIntegrationModalScope, view.title)
         }
 
-        //TODO: disabled until migration to Async Transformers
-        /*setOnAction {
-            val function = canvasViewModel.selectedFunctions.firstOrNull()
-            if (function != null) {
-                val waveletDetails = function.waveletDetails
-                if (waveletDetails != null) {
-                    function.waveletDetails = null
-                    drawer.draw()
-                    return@setOnAction
-                }
-                find<WaveletFunctionFragment>(
-                    scope,
-                    mapOf(
-                        "function" to function
-                    )
-                ).openModal()
-            }
-        }*/
     },
     Button(null, ImageView(Image("integral.png")).apply {
         fitWidth = 20.0

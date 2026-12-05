@@ -4,7 +4,6 @@ import javafx.collections.FXCollections
 import javafx.geometry.Insets
 import javafx.scene.control.Button
 import javafx.scene.control.ListCell
-import javafx.scene.control.TabPane
 import javafx.scene.layout.BorderPane
 import javafx.scene.layout.HBox
 import javafx.scene.layout.VBox
@@ -57,8 +56,7 @@ class AxisChangeFragment(
                 }
             }.apply {
                 padding = Insets(10.0)
-            },
-            TabPane()
+            }
         )
 
         bottom = HBox(

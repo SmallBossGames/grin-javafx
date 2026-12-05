@@ -143,7 +143,6 @@ class PressedMouseHandler(
     }
 
     private fun handleEditMode(event: MouseEvent) {
-        println("Pressed primary button")
         val triple = canvasModel.cartesianSpaces.mapNotNull {
             val point = it.functions
                 .filter { it.isHide.not() }
@@ -157,7 +156,8 @@ class PressedMouseHandler(
                     val index = ConcatenationFunction.indexOfPixelsNearBy(
                         pixels.first, pixels.second, event.x, event.y
                     )
-                    Point(xPoints[index], yPoints[index])
+                    val (transformedX, transformedY) = transformedPoints
+                    Point(transformedX[index], transformedY[index])
                 }
 
             if (point != null) {

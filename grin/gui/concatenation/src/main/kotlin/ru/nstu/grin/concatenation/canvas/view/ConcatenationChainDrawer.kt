@@ -1,11 +1,13 @@
 package ru.nstu.grin.concatenation.canvas.view
 
+import javafx.scene.paint.Color
 import kotlinx.coroutines.*
 import kotlinx.coroutines.javafx.JavaFx
 import ru.nstu.grin.common.draw.elements.ClearDrawElement
 import ru.nstu.grin.common.view.ChainDrawer
 import ru.nstu.grin.concatenation.axis.extensions.findFunctionsAreaInsets
 import ru.nstu.grin.concatenation.axis.view.AxisDrawElement
+import ru.nstu.grin.concatenation.axis.view.AxisMarksProvider
 import ru.nstu.grin.concatenation.canvas.model.ConcatenationCanvasModel
 import ru.nstu.grin.concatenation.canvas.model.ConcatenationCanvasViewModel
 import ru.nstu.grin.concatenation.description.view.DescriptionDrawElement
@@ -21,6 +23,8 @@ class ConcatenationChainDrawer(
     private val spacesTransformationController: SpacesTransformationController,
     private val axisDrawElement: AxisDrawElement,
     private val descriptionDrawElement: DescriptionDrawElement,
+    private val traceDrawElement: TraceDrawElement,
+    private val marksProvider: AxisMarksProvider,
 ) : ChainDrawer {
     private val coroutinesScope = CoroutineScope(Dispatchers.Default)
 
@@ -55,22 +59,17 @@ class ConcatenationChainDrawer(
 
             ClearDrawElement.draw(this, width, height)
 
-            /*for (cartesianSpace in model.cartesianSpaces) {
+            for (cartesianSpace in model.cartesianSpaces) {
                 if (cartesianSpace.isShowGrid) {
                     GridDrawElement(
                         cartesianSpace.xAxis,
                         cartesianSpace.yAxis,
-                        Color.valueOf("BBBBBB"),
-                        matrixTransformer
-                    ).draw(this, width, height)
-                    GridDrawElement(
-                        cartesianSpace.xAxis,
-                        cartesianSpace.yAxis,
-                        Color.valueOf("EDEDED"),
-                        matrixTransformer
+                        GRID_COLOR,
+                        canvasViewModel,
+                        marksProvider
                     ).draw(this, width, height)
                 }
-            }*/
+            }
 
             functionDrawElement.draw(this, width, height)
             axisDrawElement.draw(this, width, height)
@@ -86,6 +85,11 @@ class ConcatenationChainDrawer(
             ClearDrawElement.draw(this, width, height)
 
             selectionDrawElement.draw(this, width, height)
+            traceDrawElement.draw(this, width, height)
         }
+    }
+
+    private companion object {
+        val GRID_COLOR = Color.valueOf("EDEDED")
     }
 }
