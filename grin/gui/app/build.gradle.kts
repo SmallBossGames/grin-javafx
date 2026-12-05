@@ -7,6 +7,12 @@ plugins {
 application {
     mainModule.set("isma.grin.gui.app")
     mainClass.set("ru.nstu.isma.grin.launcher.LauncherKt")
+    applicationDefaultJvmArgs = buildList {
+        if (System.getProperty("os.name").lowercase().contains("mac")) {
+            // Cocoa requires the UI to run on the first thread of the process
+            add("-XstartOnFirstThread")
+        }
+    }
 }
 
 dependencies {
